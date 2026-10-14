@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TASKQUEST - ADMIN DEBUG PANEL</title>
+    <style>
+        :root {
+            --bg-color: #0d0d0d;
+            --panel-bg: #1a1a1a;
+            --primary-color: #ff2a2a;
+            --secondary-color: #00e5ff;
+            --text-main: #ffffff;
+            --text-dim: #888888;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--panel-bg);
+            padding: 30px;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 0 20px rgba(255, 42, 42, 0.2);
+            border-radius: 8px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            letter-spacing: 4px;
+            text-shadow: 0 0 10px var(--primary-color);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: var(--secondary-color);
+            margin-bottom: 8px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background: #000;
+            border: 1px solid var(--secondary-color);
+            color: #fff;
+            font-family: inherit;
+            box-sizing: border-box;
+            border-radius: 4px;
+        }
+
+        input:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 16px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        button:hover {
+            background: var(--primary-color);
+            color: #000;
+            box-shadow: 0 0 15px var(--primary-color);
+        }
+
+        .btn-green { color: #00ff88; border-color: #00ff88; }
+        .btn-green:hover { background: #00ff88; color: #000; box-shadow: 0 0 15px #00ff88; }
+
+        .btn-blue { color: #00e5ff; border-color: #00e5ff; }
+        .btn-blue:hover { background: #00e5ff; color: #000; box-shadow: 0 0 15px #00e5ff; }
+
+        .btn-yellow { color: #ffd700; border-color: #ffd700; }
+        .btn-yellow:hover { background: #ffd700; color: #000; box-shadow: 0 0 15px #ffd700; }
+
+        .btn-purple { color: #d500f9; border-color: #d500f9; }
+        .btn-purple:hover { background: #d500f9; color: #000; box-shadow: 0 0 15px #d500f9; }
+
+        #panel-section { display: none; }
+        #login-section { display: block; }
+
+        .log-box {
+            background: #000;
+            border: 1px solid #333;
+            padding: 15px;
+            height: 100px;
+            overflow-y: auto;
+            font-size: 12px;
+            color: #00ff00;
+            margin-top: 20px;
+            border-radius: 4px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>[ SYSTEM DEBUG ]</h1>
+
+    <!-- LOGIN SECTION -->
+    <div id="login-section">
+        <div class="form-group">
+            <label>TARGET EMAIL</label>
+            <input type="email" id="email" placeholder="Enter user email..." value="test@gmail.com">
+        </div>
+        <div class="form-group">
+            <label>PASSWORD</label>
+            <input type="password" id="password" placeholder="Enter password..." value="123456">
+        </div>
+        <button onclick="login()">AUTHORIZE ACCESS</button>
+    </div>
+
+    <!-- PANEL SECTION -->
+    <div id="panel-section">
+        <p style="color: var(--secondary-color); text-align: center; margin-bottom: 20px;">
+            TARGET ACQUIRED. AWAITING COMMANDS...
+        </p>
+
+        <div class="grid-2">
+            <button class="btn-green" onclick="callAdminApi('/api/admin/level-up')">LEVEL UP (+1)</button>
+            <button class="btn-green" style="color: #ffaa00; border-color: #ffaa00;" onclick="callAdminApi('/api/admin/level-down')">LEVEL DOWN (-1)</button>
+
+            <button class="btn-yellow" onclick="callAdminApi('/api/admin/add-gold')">ADD 500 GOLD</button>
+            <button class="btn-yellow" style="color: #ff5500; border-color: #ff5500;" onclick="callAdminApi('/api/admin/remove-gold')">REMOVE 500 GOLD</button>
+
+            <button class="btn-purple" onclick="callAdminApi('/api/admin/add-shield')">ADD 1 SHIELD</button>
+            <button class="btn-purple" style="color: #aa00ff; border-color: #aa00ff;" onclick="callAdminApi('/api/admin/remove-shield')">REMOVE 1 SHIELD</button>
+        </div>
+
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <input type="number" id="expAmount" placeholder="EXP Amount..." value="100" style="width: 50%;">
+            <button class="btn-blue" style="margin-bottom: 0;" onclick="addCustomExp()">ADD EXP</button>
+        </div>
+
+        <button style="margin-top: 20px;" onclick="callAdminApi('/api/admin/trigger-cronjob')">🔥 TRIGGER MIDNIGHT (FAIL ALL QUESTS)</button>
+
+        <div class="log-box" id="logBox">
+            > System ready...<br>
+        </div>
+
+        <button class="btn-blue" style="margin-top: 20px; padding: 10px;" onclick="logout()">DISCONNECT</button>
+    </div>
+</div>
+
+<script>
+    let authToken = '';
+
+    function logMsg(msg, isError = false) {
+        const box = document.getElementById('logBox');
+        const color = isError ? 'red' : '#00ff00';
+        box.innerHTML += `<span style="color: ${color}">> ${msg}</span><br>`;
+        box.scrollTop = box.scrollHeight;
+    }
+
+    async function login() {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ identifier: email, password })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                authToken = data.token;
+                document.getElementById('login-section').style.display = 'none';
+                document.getElementById('panel-section').style.display = 'block';
+                logMsg(`Authorized as ${data.user.username}`);
+            } else {
+                alert(data.message || 'Login failed');
+            }
+        } catch (e) {
+            alert('Connection error');
+        }
+    }
+
+    function logout() {
+        authToken = '';
+        document.getElementById('login-section').style.display = 'block';
+        document.getElementById('panel-section').style.display = 'none';
+        document.getElementById('logBox').innerHTML = '> System ready...<br>';
+    }
+
+    async function callAdminApi(endpoint) {
+        if (!authToken) return;
+        
+        try {
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`
+                }
+            });
+            const data = await res.json();
+            
+            if (data.success) {
+                logMsg(`SUCCESS: ${data.message}`);
+            } else {
+                logMsg(`ERROR: ${data.message}`, true);
+            }
+        } catch (e) {
+            logMsg(`CONNECTION ERROR: ${endpoint}`, true);
+        }
+    }
+
+    async function addCustomExp() {
+        if (!authToken) return;
+        const amount = parseInt(document.getElementById('expAmount').value) || 0;
+        
+        try {
+            const res = await fetch('/api/admin/add-exp', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`
+                },
+                body: JSON.stringify({ amount })
+            });
+            const data = await res.json();
+            
+            if (data.success) {
+                logMsg(`SUCCESS: ${data.message} (Total EXP: ${data.exp}, LV: ${data.level})`);
+            } else {
+                logMsg(`ERROR: ${data.message}`, true);
+            }
+        } catch (e) {
+            logMsg(`CONNECTION ERROR: /api/admin/add-exp`, true);
+        }
+    }
+</script>
+
+</body>
+</html>
